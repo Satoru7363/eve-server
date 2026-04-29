@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  eve-server:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - WORKERS=4
+      - PORT=8000
+    depends_on:
+      - redis
+    restart: unless-stopped
+    volumes:
+      - ./plugins:/app/plugins
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:

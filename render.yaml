@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: eve-stream-server
+    env: python
+    buildCommand: pip install -r requirements.txt && playwright install chromium && playwright install-deps chromium
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 2
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: eve-cache
+          property: connectionString
+      - key: WORKERS
+        value: 2
+
+  - type: redis
+    name: eve-cache
+    maxmemoryPolicy: allkeys-lru
+    plan: free
